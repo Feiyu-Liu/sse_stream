@@ -17,7 +17,17 @@ class SseEventParser extends StreamTransformerBase<List<String>, SseEvent> {
         }
         final name = line.substring(0, colonIndex).trim().toLowerCase();
         final data = line.substring(colonIndex + 1).trim();
-        eventData[name] = data;
+
+        // Fix: 累加多行 data 字段，用换行符连接
+        if (name == 'data') {
+          if (eventData.containsKey(name)) {
+            eventData[name] = '${eventData[name]}\n$data';
+          } else {
+            eventData[name] = data;
+          }
+        } else {
+          eventData[name] = data;
+        }
       }
       yield SseEvent(
           id: eventData['id'],
